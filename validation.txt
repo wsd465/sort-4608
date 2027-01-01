@@ -1,0 +1,25 @@
+Windows 10 x64 · Blender 4.5.3 LTS · Python 3.12.16 · ffprobe version n5.1.3-1-g0028275216-20230412 Copyright (c) 2007-2022 the FFmpeg developers
+在独立恢复目录的上一级运行。Blender 部分仅摘录检查脚本打印的行。以下是实测命令和原始检查输出。
+
+blender -b --factory-startup --offline-mode -Y --python-exit-code 1 -P inspect_scene.py -- Recovered/SORT
+BLENDER 4.5.3 LTS BUILD 67807e1800cc
+SHOT S01 1 60 120 objects 412 samples 6 view AgX cache [(0.26, 0.26), (0.26, 0.26), (0.26, 0.26)] camera/bone/material change OK
+SHOT S02 121 180 240 objects 412 samples 6 view AgX cache [(0.26, 0.26), (0.26, 0.26), (0.26, 0.26)] camera/bone/material change OK
+SHOT S03 241 288 336 objects 412 samples 6 view AgX cache [(0.26, 0.26), (0.26, 0.26), (0.26, 0.26)] camera/bone/material change OK
+SHOT S04 337 396 456 objects 412 samples 6 view AgX cache [(0.26, 0.26), (0.28736, 0.26), (0.472, 0.26)] camera/bone/material change OK
+SHOT S05 457 528 600 objects 412 samples 6 view AgX cache [(0.472, 0.26), (0.25088, 0.26), (0.201, 0.26)] camera/bone/material change OK
+SHOT S06 601 720 840 objects 412 samples 6 view AgX cache [(0.201, 0.26), (0.201, 0.39722), (0.201, 0.201)] camera/bone/material change OK
+SHOT S07 841 900 960 objects 412 samples 6 view AgX cache [(0.201, 0.201), (0.201, 0.201), (0.201, 0.201)] camera/bone/material change OK
+VSE IMAGE 1 120 120
+VSE IMAGE 121 240 120
+VSE IMAGE 241 336 96
+VSE IMAGE 337 456 120
+VSE IMAGE 457 600 144
+VSE IMAGE 601 840 240
+VSE IMAGE 841 960 120
+VSE SOUND OK
+PASS SORT shots 7 frames 960 seconds 40
+
+ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,duration,nb_read_frames -of csv=p=0 Recovered/SORT/07_output/SORT_Master.mp4
+h264,video,1920,1080,24/1,40.000000,960
+aac,audio,48000,0/0,40.000000,1875
