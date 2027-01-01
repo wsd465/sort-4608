@@ -1,0 +1,8 @@
+﻿镜号,内容,首帧,末帧,帧数,首帧时码,关键帧,源工程,输出前缀,小样
+S01,全站与进料方向,1,120,120,00:00:00:00,60,01_project/S01.blend,//../04_render/S01/S01_,08_preview/Shots/S01.mp4
+S02,输送带将两件工件送入测量门,121,240,120,00:00:05:00,180,01_project/S02.blend,//../04_render/S02/S02_,08_preview/Shots/S02.mp4
+S03,双连杆向取料位回转,241,336,96,00:00:10:00,288,01_project/S03.blend,//../04_render/S03/S03_,08_preview/Shots/S03.mp4
+S04,双指夹紧橙色大件并提起,337,456,120,00:00:14:00,370,01_project/S04.blend,//../04_render/S04/S04_,08_preview/Shots/S04.mp4
+S05,转运大件，在左盘释放,457,600,144,00:00:19:00,553,01_project/S05.blend,//../04_render/S05/S05_,08_preview/Shots/S05.mp4
+S06,拾取青绿色小件，在右盘释放,601,840,240,00:00:25:00,815,01_project/S06.blend,//../04_render/S06/S06_,08_preview/Shots/S06.mp4
+S07,展示双盘结果，夹具回到初始位,841,960,120,00:00:35:00,960,01_project/S07.blend,//../04_render/S07/S07_,08_preview/Shots/S07.mp4

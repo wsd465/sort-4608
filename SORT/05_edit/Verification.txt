@@ -1,0 +1,344 @@
+Project SORT | Windows 10 AMD64 | Python 3.12.16 | Pillow 13.0.0 | NumPy 2.3.5
+Working directory = project root. Version commands show line 1. Blender commands show lines beginning with VSE. Other command output is unfiltered.
+Invocation: python -B 05_edit/Tools/finish.py SORT --root . 
+$ ffmpeg -version
+ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+$ ffprobe -version
+ffprobe version n5.1.3-1-g0028275216-20230412 Copyright (c) 2007-2022 the FFmpeg developers
+$ blender --version
+Blender 4.5.3 LTS
+$ python -B 05_edit/Tools/foley.py SORT 06_audio/SORT_Foley.wav
+Foley SORT stereo PCM16 48000 samples/channel 1920000 peak dBFS -2.67 RMS dBFS -23.33
+WAV 1920000 stereo samples at 48000 Hz; peak -2.674 dBFS, RMS -23.332 dBFS
+S01 Overview 1 120 count 120 1920x1080 RGB16 PNG 00:00:00:00 00:00:04:23
+S02 Optical gate 121 240 count 120 1920x1080 RGB16 PNG 00:00:05:00 00:00:09:23
+S03 Linkage 241 336 count 96 1920x1080 RGB16 PNG 00:00:10:00 00:00:13:23
+S04 Grip and lift 337 456 count 120 1920x1080 RGB16 PNG 00:00:14:00 00:00:18:23
+S05 Large part 457 600 count 144 1920x1080 RGB16 PNG 00:00:19:00 00:00:24:23
+S06 Small part 601 840 count 240 1920x1080 RGB16 PNG 00:00:25:00 00:00:34:23
+S07 Return 841 960 count 120 1920x1080 RGB16 PNG 00:00:35:00 00:00:39:23
+$ blender --background --factory-startup --offline-mode --disable-autoexec --python-exit-code 1 --python 05_edit/Tools/edit.py -- SORT "[[1,120,\"Overview\"],[121,240,\"Optical gate\"],[241,336,\"Linkage\"],[337,456,\"Grip and lift\"],[457,600,\"Large part\"],[601,840,\"Small part\"],[841,960,\"Return\"]]" write
+VSE Blender 4.5.3 LTS mode write
+VSE saved 05_edit/SORT_Edit.blend
+$ blender --background --factory-startup --offline-mode --disable-autoexec --python-exit-code 1 --python 05_edit/Tools/edit.py -- SORT "[[1,120,\"Overview\"],[121,240,\"Optical gate\"],[241,336,\"Linkage\"],[337,456,\"Grip and lift\"],[457,600,\"Large part\"],[601,840,\"Small part\"],[841,960,\"Return\"]]" check
+VSE Blender 4.5.3 LTS mode check
+VSE S01 1 120 120 frames //../04_render/S01/
+VSE S02 121 240 120 frames //../04_render/S02/
+VSE S03 241 336 96 frames //../04_render/S03/
+VSE S04 337 456 120 frames //../04_render/S04/
+VSE S05 457 600 144 frames //../04_render/S05/
+VSE S06 601 840 240 frames //../04_render/S06/
+VSE S07 841 960 120 frames //../04_render/S07/
+VSE sound 1 960 //../06_audio/SORT_Foley.wav
+VSE missing external files 0 timeline 960 frames at 24 fps Standard
+Contact 1808 2982 21 source frames
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -threads 3 -framerate 24 -start_number 1 -i 04_render/S01/S01_%04d.png -threads 3 -framerate 24 -start_number 121 -i 04_render/S02/S02_%04d.png -threads 3 -framerate 24 -start_number 241 -i 04_render/S03/S03_%04d.png -threads 3 -framerate 24 -start_number 337 -i 04_render/S04/S04_%04d.png -threads 3 -framerate 24 -start_number 457 -i 04_render/S05/S05_%04d.png -threads 3 -framerate 24 -start_number 601 -i 04_render/S06/S06_%04d.png -threads 3 -framerate 24 -start_number 841 -i 04_render/S07/S07_%04d.png -i 06_audio/SORT_Foley.wav -filter_complex_threads 3 -filter_complex [0:v]setpts=PTS-STARTPTS[v1];[1:v]setpts=PTS-STARTPTS[v2];[2:v]setpts=PTS-STARTPTS[v3];[3:v]setpts=PTS-STARTPTS[v4];[4:v]setpts=PTS-STARTPTS[v5];[5:v]setpts=PTS-STARTPTS[v6];[6:v]setpts=PTS-STARTPTS[v7];[v1][v2][v3][v4][v5][v6][v7]concat=n=7:v=1:a=0,scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p[picture] -map [picture] -map 7:a:0 -c:v libx264 -threads 6 -preset medium -r 24 -g 48 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a aac -ar 48000 -movflags +faststart -crf 17 -maxrate 10M -bufsize 16M -b:a 192k -force_key_frames 0.0000000,5.0000000,10.0000000,14.0000000,19.0000000,25.0000000,35.0000000 07_output/SORT_Master.mp4
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -i 07_output/SORT_Master.mp4 -vf scale=1280:720:flags=lanczos -c:v libx264 -threads 6 -preset medium -r 24 -g 48 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a aac -ar 48000 -movflags +faststart -crf 23 -maxrate 2600k -bufsize 3600k -b:a 128k 08_preview/SORT_720p.mp4
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -ss 0.000000000 -i 07_output/SORT_Master.mp4 -t 5.000000000 -vf scale=960:540:flags=lanczos -c:v libx264 -threads 6 -preset medium -r 24 -g 48 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a aac -ar 48000 -movflags +faststart -crf 25 -maxrate 1400k -bufsize 2100k -b:a 96k 08_preview/Shots/S01.mp4
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -ss 5.000000000 -i 07_output/SORT_Master.mp4 -t 5.000000000 -vf scale=960:540:flags=lanczos -c:v libx264 -threads 6 -preset medium -r 24 -g 48 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a aac -ar 48000 -movflags +faststart -crf 25 -maxrate 1400k -bufsize 2100k -b:a 96k 08_preview/Shots/S02.mp4
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -ss 10.000000000 -i 07_output/SORT_Master.mp4 -t 4.000000000 -vf scale=960:540:flags=lanczos -c:v libx264 -threads 6 -preset medium -r 24 -g 48 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a aac -ar 48000 -movflags +faststart -crf 25 -maxrate 1400k -bufsize 2100k -b:a 96k 08_preview/Shots/S03.mp4
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -ss 14.000000000 -i 07_output/SORT_Master.mp4 -t 5.000000000 -vf scale=960:540:flags=lanczos -c:v libx264 -threads 6 -preset medium -r 24 -g 48 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a aac -ar 48000 -movflags +faststart -crf 25 -maxrate 1400k -bufsize 2100k -b:a 96k 08_preview/Shots/S04.mp4
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -ss 19.000000000 -i 07_output/SORT_Master.mp4 -t 6.000000000 -vf scale=960:540:flags=lanczos -c:v libx264 -threads 6 -preset medium -r 24 -g 48 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a aac -ar 48000 -movflags +faststart -crf 25 -maxrate 1400k -bufsize 2100k -b:a 96k 08_preview/Shots/S05.mp4
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -ss 25.000000000 -i 07_output/SORT_Master.mp4 -t 10.000000000 -vf scale=960:540:flags=lanczos -c:v libx264 -threads 6 -preset medium -r 24 -g 48 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a aac -ar 48000 -movflags +faststart -crf 25 -maxrate 1400k -bufsize 2100k -b:a 96k 08_preview/Shots/S06.mp4
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -ss 35.000000000 -i 07_output/SORT_Master.mp4 -t 5.000000000 -vf scale=960:540:flags=lanczos -c:v libx264 -threads 6 -preset medium -r 24 -g 48 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a aac -ar 48000 -movflags +faststart -crf 25 -maxrate 1400k -bufsize 2100k -b:a 96k 08_preview/Shots/S07.mp4
+FILE 07_output/SORT_Master.mp4 47888154 bytes
+$ ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,duration,sample_rate,channels,nb_read_frames,start_time -of json 07_output/SORT_Master.mp4
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 1920,
+            "height": 1080,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "start_time": "0.000000",
+            "duration": "40.000000",
+            "nb_read_frames": "960"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "start_time": "0.000000",
+            "duration": "40.000000",
+            "nb_read_frames": "1875"
+        }
+    ]
+}
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -i 07_output/SORT_Master.mp4 -map 0:v -map 0:a -f null -
+FILE 08_preview/SORT_720p.mp4 9419060 bytes
+$ ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,duration,sample_rate,channels,nb_read_frames,start_time -of json 08_preview/SORT_720p.mp4
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 1280,
+            "height": 720,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "start_time": "0.000000",
+            "duration": "40.000000",
+            "nb_read_frames": "960"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "start_time": "0.000000",
+            "duration": "40.000000",
+            "nb_read_frames": "1875"
+        }
+    ]
+}
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -i 08_preview/SORT_720p.mp4 -map 0:v -map 0:a -f null -
+FILE 08_preview/Shots/S01.mp4 333402 bytes
+$ ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,duration,sample_rate,channels,nb_read_frames,start_time -of json 08_preview/Shots/S01.mp4
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 960,
+            "height": 540,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "start_time": "0.000000",
+            "duration": "5.000000",
+            "nb_read_frames": "120"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "start_time": "0.000000",
+            "duration": "5.000000",
+            "nb_read_frames": "235"
+        }
+    ]
+}
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -i 08_preview/Shots/S01.mp4 -map 0:v -map 0:a -f null -
+FILE 08_preview/Shots/S02.mp4 542101 bytes
+$ ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,duration,sample_rate,channels,nb_read_frames,start_time -of json 08_preview/Shots/S02.mp4
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 960,
+            "height": 540,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "start_time": "0.000000",
+            "duration": "5.000000",
+            "nb_read_frames": "120"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "start_time": "0.000000",
+            "duration": "5.000000",
+            "nb_read_frames": "235"
+        }
+    ]
+}
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -i 08_preview/Shots/S02.mp4 -map 0:v -map 0:a -f null -
+FILE 08_preview/Shots/S03.mp4 394132 bytes
+$ ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,duration,sample_rate,channels,nb_read_frames,start_time -of json 08_preview/Shots/S03.mp4
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 960,
+            "height": 540,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "start_time": "0.000000",
+            "duration": "4.000000",
+            "nb_read_frames": "96"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "start_time": "0.000000",
+            "duration": "4.000000",
+            "nb_read_frames": "188"
+        }
+    ]
+}
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -i 08_preview/Shots/S03.mp4 -map 0:v -map 0:a -f null -
+FILE 08_preview/Shots/S04.mp4 514139 bytes
+$ ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,duration,sample_rate,channels,nb_read_frames,start_time -of json 08_preview/Shots/S04.mp4
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 960,
+            "height": 540,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "start_time": "0.000000",
+            "duration": "5.000000",
+            "nb_read_frames": "120"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "start_time": "0.000000",
+            "duration": "5.000000",
+            "nb_read_frames": "235"
+        }
+    ]
+}
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -i 08_preview/Shots/S04.mp4 -map 0:v -map 0:a -f null -
+FILE 08_preview/Shots/S05.mp4 802162 bytes
+$ ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,duration,sample_rate,channels,nb_read_frames,start_time -of json 08_preview/Shots/S05.mp4
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 960,
+            "height": 540,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "start_time": "0.000000",
+            "duration": "6.000000",
+            "nb_read_frames": "144"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "start_time": "0.000000",
+            "duration": "6.000000",
+            "nb_read_frames": "282"
+        }
+    ]
+}
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -i 08_preview/Shots/S05.mp4 -map 0:v -map 0:a -f null -
+FILE 08_preview/Shots/S06.mp4 1418005 bytes
+$ ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,duration,sample_rate,channels,nb_read_frames,start_time -of json 08_preview/Shots/S06.mp4
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 960,
+            "height": 540,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "start_time": "0.000000",
+            "duration": "10.000000",
+            "nb_read_frames": "240"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "start_time": "0.000000",
+            "duration": "10.000000",
+            "nb_read_frames": "469"
+        }
+    ]
+}
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -i 08_preview/Shots/S06.mp4 -map 0:v -map 0:a -f null -
+FILE 08_preview/Shots/S07.mp4 542307 bytes
+$ ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,duration,sample_rate,channels,nb_read_frames,start_time -of json 08_preview/Shots/S07.mp4
+{
+    "programs": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 960,
+            "height": 540,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "24/1",
+            "start_time": "0.000000",
+            "duration": "5.000000",
+            "nb_read_frames": "120"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "r_frame_rate": "0/0",
+            "start_time": "0.000000",
+            "duration": "5.000000",
+            "nb_read_frames": "235"
+        }
+    ]
+}
+$ ffmpeg -hide_banner -nostdin -loglevel error -xerror -y -i 08_preview/Shots/S07.mp4 -map 0:v -map 0:a -f null -
+S01 F0001 00:00:00:00 decoded master vs source MAE (8-bit RGB, 320 x 180) 1.9062
+S01 F0060 00:00:02:11 decoded master vs source MAE (8-bit RGB, 320 x 180) 1.8429
+S01 F0120 00:00:04:23 decoded master vs source MAE (8-bit RGB, 320 x 180) 1.92
+S02 F0121 00:00:05:00 decoded master vs source MAE (8-bit RGB, 320 x 180) 1.9479
+S02 F0180 00:00:07:11 decoded master vs source MAE (8-bit RGB, 320 x 180) 1.9397
+S02 F0240 00:00:09:23 decoded master vs source MAE (8-bit RGB, 320 x 180) 2.026
+S03 F0241 00:00:10:00 decoded master vs source MAE (8-bit RGB, 320 x 180) 2.0835
+S03 F0288 00:00:11:23 decoded master vs source MAE (8-bit RGB, 320 x 180) 1.9993
+S03 F0336 00:00:13:23 decoded master vs source MAE (8-bit RGB, 320 x 180) 1.9436
+S04 F0337 00:00:14:00 decoded master vs source MAE (8-bit RGB, 320 x 180) 2.107
+S04 F0396 00:00:16:11 decoded master vs source MAE (8-bit RGB, 320 x 180) 1.996
+S04 F0456 00:00:18:23 decoded master vs source MAE (8-bit RGB, 320 x 180) 2.1441
+S05 F0457 00:00:19:00 decoded master vs source MAE (8-bit RGB, 320 x 180) 2.0472
+S05 F0528 00:00:21:23 decoded master vs source MAE (8-bit RGB, 320 x 180) 2.1409
+S05 F0600 00:00:24:23 decoded master vs source MAE (8-bit RGB, 320 x 180) 2.2115
+S06 F0601 00:00:25:00 decoded master vs source MAE (8-bit RGB, 320 x 180) 2.1729
+S06 F0720 00:00:29:23 decoded master vs source MAE (8-bit RGB, 320 x 180) 2.1125
+S06 F0840 00:00:34:23 decoded master vs source MAE (8-bit RGB, 320 x 180) 2.3531
+S07 F0841 00:00:35:00 decoded master vs source MAE (8-bit RGB, 320 x 180) 2.2775
+S07 F0900 00:00:37:11 decoded master vs source MAE (8-bit RGB, 320 x 180) 2.0078
+S07 F0960 00:00:39:23 decoded master vs source MAE (8-bit RGB, 320 x 180) 1.8571
+PASS SORT 960 frames 40.0 seconds, 7 shots; 21 source checks

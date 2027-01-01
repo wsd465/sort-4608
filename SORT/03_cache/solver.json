@@ -1,0 +1,161 @@
+{
+  "blender": "4.5.3 LTS",
+  "solver": "Bullet",
+  "gravity_m_s2": [
+    0.0,
+    0.0,
+    -9.8100004
+  ],
+  "units": "m",
+  "fps": 24,
+  "steps_per_frame": 32,
+  "iterations": 25,
+  "objects": {
+    "LOAD | L": {
+      "type": "ACTIVE",
+      "collision_shape": "BOX",
+      "mass": 0.7400000095367432,
+      "friction": 0.7300000190734863,
+      "restitution": 0.11999999731779099,
+      "linear_damping": 0.11999999731779099,
+      "angular_damping": 0.41999998688697815,
+      "collision_margin": 0.0005000000237487257
+    },
+    "LOAD | S": {
+      "type": "ACTIVE",
+      "collision_shape": "BOX",
+      "mass": 0.38999998569488525,
+      "friction": 0.7300000190734863,
+      "restitution": 0.11999999731779099,
+      "linear_damping": 0.11999999731779099,
+      "angular_damping": 0.41999998688697815,
+      "collision_margin": 0.0005000000237487257
+    },
+    "ANVIL | L": {
+      "type": "PASSIVE",
+      "collision_shape": "BOX",
+      "mass": 1.0,
+      "friction": 0.7300000190734863,
+      "restitution": 0.11999999731779099,
+      "linear_damping": 0.11999999731779099,
+      "angular_damping": 0.41999998688697815,
+      "collision_margin": 0.0005000000237487257
+    },
+    "ANVIL | S": {
+      "type": "PASSIVE",
+      "collision_shape": "BOX",
+      "mass": 1.0,
+      "friction": 0.7300000190734863,
+      "restitution": 0.11999999731779099,
+      "linear_damping": 0.11999999731779099,
+      "angular_damping": 0.41999998688697815,
+      "collision_margin": 0.0005000000237487257
+    }
+  },
+  "embedded_bakes": [
+    {
+      "shot": "S01",
+      "range": [
+        1,
+        120
+      ],
+      "storage": "01_project/S01.blend",
+      "samples": "03_cache/S01_rigid.csv",
+      "is_baked": true,
+      "cache_range": [
+        1,
+        960
+      ]
+    },
+    {
+      "shot": "S02",
+      "range": [
+        121,
+        240
+      ],
+      "storage": "01_project/S02.blend",
+      "samples": "03_cache/S02_rigid.csv",
+      "is_baked": true,
+      "cache_range": [
+        1,
+        960
+      ]
+    },
+    {
+      "shot": "S03",
+      "range": [
+        241,
+        336
+      ],
+      "storage": "01_project/S03.blend",
+      "samples": "03_cache/S03_rigid.csv",
+      "is_baked": true,
+      "cache_range": [
+        1,
+        960
+      ]
+    },
+    {
+      "shot": "S04",
+      "range": [
+        337,
+        456
+      ],
+      "storage": "01_project/S04.blend",
+      "samples": "03_cache/S04_rigid.csv",
+      "is_baked": true,
+      "cache_range": [
+        1,
+        960
+      ]
+    },
+    {
+      "shot": "S05",
+      "range": [
+        457,
+        600
+      ],
+      "storage": "01_project/S05.blend",
+      "samples": "03_cache/S05_rigid.csv",
+      "is_baked": true,
+      "cache_range": [
+        1,
+        960
+      ]
+    },
+    {
+      "shot": "S06",
+      "range": [
+        601,
+        840
+      ],
+      "storage": "01_project/S06.blend",
+      "samples": "03_cache/S06_rigid.csv",
+      "is_baked": true,
+      "cache_range": [
+        1,
+        960
+      ]
+    },
+    {
+      "shot": "S07",
+      "range": [
+        841,
+        960
+      ],
+      "storage": "01_project/S07.blend",
+      "samples": "03_cache/S07_rigid.csv",
+      "is_baked": true,
+      "cache_range": [
+        1,
+        960
+      ]
+    }
+  ],
+  "liquid": "N/A - dry electric pick-and-place cell",
+  "measured": {
+    "max_wrist_axis_error_m": 8.814083607422418e-08,
+    "max_latch_error_m": 0,
+    "max_transient_contact_depth_m": 0.0001049736738205076
+  }
+}

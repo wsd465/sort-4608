@@ -28,7 +28,7 @@ def recover(seq,dst,idx):
    tmp=p.with_suffix('.partial');tmp.write_bytes(raw);tmp.replace(p);recovered+=1
  return recovered
 def fetch(path,url,size,expected):
- assert url.startswith('https://github.com/wsd465/') and url.endswith('/'+path.name)
+ assert url.startswith('https://github.com/wsd465/') and url.endswith('.zip')
  tmp=path.with_suffix('.partial')
  for attempt in range(4):
   try:
@@ -55,6 +55,7 @@ def main():
  idx={k:h for k,h in read_csv(work/'pixels.csv')}
  target=a.dest.resolve();a.archives.mkdir(exist_ok=True,parents=True)
  count=size=frames=0
+ fragments={}
  print('Python',platform.python_version(),platform.system(),platform.machine())
  if not a.project_only and not a.verify_only:
   import imagecodecs,numpy
@@ -73,6 +74,13 @@ def main():
     for info in z.infolist():
      key=info.filename
      assert key.split('/')[0] in ('SORT','COCOA') and not any(s in key for s in ['..','\\',':'])
+     if '/.volumes/' in key:
+      rel=key.replace('/.volumes/','/').rsplit('.chunk',1)[0]
+      q=target/rel
+      assert q.resolve().is_relative_to(target)
+      q.parent.mkdir(exist_ok=True,parents=True)
+      fragments.setdefault(q,[]).append((key,p))
+      continue
      q=target/key
      assert q.resolve().is_relative_to(target)
      if q.exists():
@@ -80,8 +88,32 @@ def main():
      else:z.extract(info,target)
   print('OK',name,flush=True)
  print('SHA256 OK',count,'archives',size,'bytes')
+ for q,members in fragments.items():
+  temporary=q.with_suffix(q.suffix+'.partial')
+  with temporary.open('wb') as out:
+   for key,p in sorted(members):
+    with zipfile.ZipFile(p) as z,z.open(key) as part:shutil.copyfileobj(part,out,1024**2)
+  if q.exists():
+   assert sha(q)==sha(temporary)
+   temporary.unlink()
+  else:temporary.replace(q)
  if not a.project_only and not a.verify_only:
   assert all((target/k).is_file() for k in idx)
   print('PNG RGB16 1920x1080',len(idx),'frames with matching pixel hashes, newly recovered',frames)
+ if not a.verify_only:
+  project=target/next(iter(idx)).split('/')[0]
+  matched=0
+  for key,kind,digest in read_csv(project/'FileIndex.csv'):
+   f=project/key
+   assert f.resolve().is_relative_to(project.resolve())
+   if kind=='RGB16LE':
+    if a.project_only:continue
+    if key.startswith('08_preview/Checks/') and not f.exists():
+     f.parent.mkdir(exist_ok=True,parents=True)
+     shutil.copyfile(project/'04_render'/f.name[:3]/f.name,f)
+    assert f.is_file() and idx[project.name+'/04_render/'+f.name[:3]+'/'+f.name]==digest
+   else:assert sha(f)==digest,key
+   matched+=1
+  print('PROJECT OK',project.name,'indexed files',matched)
 if __name__=='__main__':main()
 

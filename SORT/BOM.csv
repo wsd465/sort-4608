@@ -1,0 +1,8 @@
+﻿内容,来源和使用方式,授权依据或证据,随包再分发,署名
+模型、骨架、镜头、材质与动画,项目内程序建模及关键帧,01_project 与 03_cache,工程内容,按 Rights.md
+声音,自制合成拟音，未用音乐和现成录音,05_edit/Tools/foley.py,WAV 与生成脚本,按 Rights.md
+Blender 4.5.3 LTS,建模、Cycles、VSE、内置字体,https://www.blender.org/about/license/,不附软件或独立字库,工具版本见实测记录
+FFmpeg / ffprobe,转码与解码,https://ffmpeg.org/legal.html,不附可执行文件,工具版本见实测记录
+Arial、Consolas,本机 Windows 字体，仅用于联系表及分镜图的栅格文字,https://learn.microsoft.com/en-us/typography/fonts/font-faq,不附字体文件,无额外项目署名
+Aileron,Pillow 内置字体，仅用于侧视图注字,08_preview/Mechanism/measurements.txt 内嵌元数据 No Rights Reserved.,不附字体文件,Sora Sagano
+第三方模型、图片、音乐、视频及录音,未使用,无外部素材文件,无,无
