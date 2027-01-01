@@ -21,5 +21,12 @@ VSE SOUND OK
 PASS SORT shots 7 frames 960 seconds 40
 
 ffprobe -v error -count_frames -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,duration,nb_read_frames -of csv=p=0 Recovered/SORT/07_output/SORT_Master.mp4
-h264,video,1920,1080,24/1,40.000000,960
+h264,video,1920,1080,24/1,40.000000,960
+
 aac,audio,48000,0/0,40.000000,1875
+
+公开分卷已逐一匿名下载。以下命令复核下载目录中的全部分卷，使用空目录时会先下载。
+
+python -B restore.py --download --verify-only --archives ../Anonymous
+Python 3.12.16 Windows AMD64
+SHA256 OK 778 archives 4949804516 bytes
